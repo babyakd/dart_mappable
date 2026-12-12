@@ -26,7 +26,10 @@ class AliasClassMapperElement extends TargetClassMapperElement {
     MappableOptions options,
   ) async {
     var element = alias.aliasedType.element as ClassElement;
-    var constructor = await ConstructorMapperElement.fromClass(element);
+    var constructor = await ConstructorMapperElement.fromClass(
+      element,
+      parent.library,
+    );
     var annotation = await MapperAnnotation.from<MappableClass>(alias);
 
     return AliasClassMapperElement._(

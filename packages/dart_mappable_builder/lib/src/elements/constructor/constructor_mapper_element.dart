@@ -11,8 +11,9 @@ class ConstructorMapperElement {
 
   static Future<ConstructorMapperElement> fromClass(
     ClassElement element,
+    LibraryElement library,
   ) async {
-    var constructor = getConstructorFor(element);
+    var constructor = getConstructorFor(element, library);
     return ConstructorMapperElement.from(constructor);
   }
 
@@ -24,9 +25,18 @@ class ConstructorMapperElement {
   }
 }
 
-ConstructorElement? getConstructorFor(ClassElement element) {
+ConstructorElement? getConstructorFor(
+  ClassElement element,
+  LibraryElement library,
+) {
+  var annotated =
+      element.constructors
+          .where((c) => c.isAccessibleIn(library))
+          .where(constructorChecker.hasAnnotationOf)
+          .firstOrNull;
+  if (annotated != null) return annotated;
+
   var constructors = element.constructors.where((c) => !c.isPrivate);
-  return constructors.where(constructorChecker.hasAnnotationOf).firstOrNull ??
-      constructors.where((c) => c.isPrimary).firstOrNull ??
+  return constructors.where((c) => c.isPrimary).firstOrNull ??
       constructors.where((c) => !classChecker.hasAnnotationOf(c)).firstOrNull;
 }

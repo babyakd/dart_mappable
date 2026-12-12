@@ -26,7 +26,10 @@ class TargetClassMapperElement extends ClassMapperElement
     ClassElement element,
     MappableOptions options,
   ) async {
-    var constructor = await ConstructorMapperElement.fromClass(element);
+    var constructor = await ConstructorMapperElement.fromClass(
+      element,
+      parent.library,
+    );
     var annotation = await MapperAnnotation.from<MappableClass>(element);
 
     return TargetClassMapperElement(
